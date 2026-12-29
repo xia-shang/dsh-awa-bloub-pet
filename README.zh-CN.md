@@ -33,7 +33,17 @@
 
 ## 安装与停用
 
-在 DSH 的插件管理器中从本地目录安装本插件。安装后无需新建会话，桌宠会出现在当前 Web 界面上；新会话中同样可见。停用插件行或移除 bundle 即可移除桌宠。
+直接从 GitHub 安装：
+
+```sh
+dsh plugin --profile web add github:xia-shang/dsh-awa-bloub-pet
+```
+
+如果你使用其他 profile，把 `web` 换成对应名称即可。安装后重启 `dsh web`（或在插件生效后刷新 Web 界面），桌宠会出现在右下角；无需新建会话，新会话中同样可见。
+
+仓库地址：<https://github.com/xia-shang/dsh-awa-bloub-pet>
+
+也可以在 DSH 插件管理器中从本地目录安装。停用插件行或移除 bundle 即可移除桌宠。
 
 ## 实现说明
 

@@ -5,6 +5,14 @@
   "description": "A draggable Bloub desktop pet with a built-in pomodoro timer for DeepSeek Harness.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xia-shang/dsh-awa-bloub-pet.git"
+  },
+  "homepage": "https://github.com/xia-shang/dsh-awa-bloub-pet#readme",
+  "bugs": {
+    "url": "https://github.com/xia-shang/dsh-awa-bloub-pet/issues"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
