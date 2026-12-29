@@ -12,7 +12,7 @@ This plugin draws on the shapes, palette, expressions, and animation parameters 
 
 ## How to use
 
-- **Drag**: Hold and drag the pet anywhere within the interface. Its position is saved after you release it.
+- **Drag**: Hold and drag the pet anywhere within the interface. Its position is saved after you release it, and it keeps the same relative spot when the window is resized or toggled to fullscreen.
 - **Click**: The pet plays a random gesture—hop, laugh, wink, nod, tilt, startle, or stretch—and shows a speech bubble. Repeated clicks also bring out hearts.
 - **Right-click or the palette button at its top-right**: Open the palette to switch shape (Cloud / Octopus / Ghost / Squircle), finish (Plush / Flat / Holo sticker / LED matrix), and color.
 - **Pomodoro**: Click the `25:00` chip below the pet to open the timer panel, then start a 25-minute focus session followed by a 5-minute break. During focus the pet works at a keyboard; during a break it gets sleepy.

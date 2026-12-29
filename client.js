@@ -1680,8 +1680,19 @@ window.__ModuleLoader__.load({
 
     function loadPosition() {
       const saved = readJson(KEY_POSITION);
-      if (!saved || !Number.isFinite(saved.x) || !Number.isFinite(saved.y)) return null;
-      return { x: saved.x, y: saved.y };
+      if (!saved || typeof saved !== 'object') return null;
+      if (Number.isFinite(saved.fx) && Number.isFinite(saved.fy)) {
+        return {
+          fx: clamp(saved.fx, 0, 1),
+          fy: clamp(saved.fy, 0, 1),
+        };
+      }
+      // Older builds stored raw viewport pixels. Re-anchor them against the
+      // current viewport, and the mount effect persists the converted value.
+      if (Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+        return positionToAnchor(clampPosition(saved.x, saved.y));
+      }
+      return null;
     }
 
     function loadTimer() {
@@ -1734,6 +1745,17 @@ window.__ModuleLoader__.load({
       return Math.max(EDGE, window.innerHeight - SIZE - 10);
     }
 
+    function viewportRange() {
+      const maxX = viewportMaxX();
+      const maxY = viewportMaxY();
+      return {
+        minX: EDGE,
+        maxX,
+        minY: Math.min(MIN_TOP, maxY),
+        maxY,
+      };
+    }
+
     function defaultPosition() {
       const maxX = viewportMaxX();
       const maxY = viewportMaxY();
@@ -1744,12 +1766,34 @@ window.__ModuleLoader__.load({
     }
 
     function clampPosition(x, y) {
-      const maxX = viewportMaxX();
-      const maxY = viewportMaxY();
+      const { minX, maxX, minY, maxY } = viewportRange();
       return {
-        x: Math.round(clamp(x, EDGE, maxX)),
-        y: Math.round(clamp(y, Math.min(MIN_TOP, maxY), maxY)),
+        x: Math.round(clamp(x, minX, maxX)),
+        y: Math.round(clamp(y, minY, maxY)),
       };
+    }
+
+    // Store a dragged pet as a fraction of the viewport's travel range, not as
+    // raw pixels. Otherwise toggling fullscreen or resizing the window clamps
+    // the old pixel position and the pet loses its relative spot for good.
+    function positionToAnchor(position, previous) {
+      const { minX, maxX, minY, maxY } = viewportRange();
+      return {
+        fx: maxX > minX
+          ? clamp((position.x - minX) / (maxX - minX), 0, 1)
+          : clamp(previous ? previous.fx : 0.5, 0, 1),
+        fy: maxY > minY
+          ? clamp((position.y - minY) / (maxY - minY), 0, 1)
+          : clamp(previous ? previous.fy : 0.5, 0, 1),
+      };
+    }
+
+    function positionFromAnchor(anchor) {
+      const { minX, maxX, minY, maxY } = viewportRange();
+      return clampPosition(
+        minX + (maxX - minX) * anchor.fx,
+        minY + (maxY - minY) * anchor.fy,
+      );
     }
 
     function menuSpot(tab, petPosition) {
@@ -1785,8 +1829,8 @@ window.__ModuleLoader__.load({
       if (initialPositionRef.current === null) {
         const saved = loadPosition();
         initialPositionRef.current = saved
-          ? { value: clampPosition(saved.x, saved.y), pinned: true }
-          : { value: defaultPosition(), pinned: false };
+          ? { value: positionFromAnchor(saved), anchor: saved }
+          : { value: defaultPosition(), anchor: null };
       }
       const [position, setPosition] = useState(initialPositionRef.current.value);
 
@@ -1795,7 +1839,7 @@ window.__ModuleLoader__.load({
       const toolsRef = useRef(null);
       const menuRef = useRef(null);
       const posRef = useRef(position);
-      const pinnedRef = useRef(initialPositionRef.current.pinned);
+      const anchorRef = useRef(initialPositionRef.current.anchor);
       const appearanceRef = useRef(appearance);
       const timerRef = useRef(timer);
       const actionRef = useRef(null);
@@ -1918,6 +1962,14 @@ window.__ModuleLoader__.load({
         writeJson(KEY_TIMER, timer);
       }, [timer]);
 
+      // Persist the normalized anchor once the viewport is known, which also
+      // migrates positions saved by older builds as raw pixels.
+      useEffect(() => {
+        if (anchorRef.current) {
+          writeJson(KEY_POSITION, anchorRef.current);
+        }
+      }, []);
+
       useEffect(
         () => () => {
           if (bubbleTimerRef.current) {
@@ -1957,8 +2009,11 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         function onResize() {
           setMenu(null);
-          const next = pinnedRef.current
-            ? clampPosition(posRef.current.x, posRef.current.y)
+          // A drag owns the pointer position; resizing mid-drag must not move
+          // the pet out from under the pointer.
+          if (dragRef.current) return;
+          const next = anchorRef.current
+            ? positionFromAnchor(anchorRef.current)
             : defaultPosition();
           posRef.current = next;
           setPosition(next);
@@ -2269,7 +2324,7 @@ window.__ModuleLoader__.load({
 
       function resetPosition() {
         removeStorage(KEY_POSITION);
-        pinnedRef.current = false;
+        anchorRef.current = null;
         const next = defaultPosition();
         posRef.current = next;
         setPosition(next);
@@ -2291,8 +2346,9 @@ window.__ModuleLoader__.load({
 
       function savePosition() {
         const current = posRef.current;
-        pinnedRef.current = true;
-        writeJson(KEY_POSITION, { x: current.x, y: current.y });
+        const anchor = positionToAnchor(current, anchorRef.current);
+        anchorRef.current = anchor;
+        writeJson(KEY_POSITION, anchor);
       }
 
       function onPointerDown(event) {
