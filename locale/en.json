@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Bloub desktop pet",
+    "description": "Adds a draggable Bloub pet to the DSH interface. Click it for gestures, tap the 25:00 chip below it to open the built-in 25/5 pomodoro timer, or right-click it or use the palette button at its top-right to change shape, finish, and color. Position, preferences, and timer progress stay in this browser; the timer only reminds you while the Web UI is open."
+  }
+}
