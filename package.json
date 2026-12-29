@@ -1,10 +1,22 @@
 {
   "name": "dsh-awa-bloub-pet",
   "version": "0.1.0",
-  "private": true,
   "description": "A draggable Bloub desktop pet with a built-in pomodoro timer for DeepSeek Harness.",
   "type": "module",
   "license": "MIT",
+  "author": "Aq <ancheng.qiao@qq.com>",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "desktop-pet",
+    "pomodoro",
+    "canvas"
+  ],
+  "scripts": {
+    "check": "node --check client.js",
+    "prepublishOnly": "npm run check"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/xia-shang/dsh-awa-bloub-pet.git"

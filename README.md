@@ -33,7 +33,13 @@ When the browser allows `localStorage`, state is stored in the current browser u
 
 ## Install & remove
 
-Install directly from GitHub:
+Install from npm:
+
+```sh
+dsh plugin --profile web add dsh-awa-bloub-pet
+```
+
+Or install directly from GitHub:
 
 ```sh
 dsh plugin --profile web add github:xia-shang/dsh-awa-bloub-pet
@@ -42,6 +48,8 @@ dsh plugin --profile web add github:xia-shang/dsh-awa-bloub-pet
 Replace `web` with your profile name if you use a different profile. After installation, restart `dsh web` (or reload the Web UI once the plugin applies). The pet appears in the bottom-right corner; no new session is needed, and it is visible in new sessions too.
 
 Repository: <https://github.com/xia-shang/dsh-awa-bloub-pet>
+
+npm package: <https://www.npmjs.com/package/dsh-awa-bloub-pet>
 
 You can also install the local directory through the DSH Plugin Manager. To remove the pet, disable the plugin row or remove the bundle.
 
